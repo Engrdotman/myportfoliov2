@@ -1,9 +1,14 @@
 import "dotenv/config";
+import dotenv from "dotenv";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import contactRoutes from "./routes/contactRoutes.js";
 
 const app = express();
+const serverDirectory = dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: resolve(serverDirectory, "../.env") });
 
 // ✅ Allow both local + deployed frontend
 const allowedOrigins = [
@@ -18,6 +23,15 @@ const allowedOrigins = [
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true); // allow tools like Postman
+
+    try {
+      const parsedOrigin = new URL(origin);
+      const localDevOrigin = ["localhost", "127.0.0.1"].includes(parsedOrigin.hostname)
+        && ["5174", "5175", "5176", "5177", "5178", "5179", "5500"].includes(parsedOrigin.port);
+      if (localDevOrigin) return callback(null, true);
+    } catch {
+      return callback(new Error("Not allowed by CORS"));
+    }
 
     if (allowedOrigins.includes(origin)) {
       callback(null, true);
@@ -36,11 +50,10 @@ app.use("/api", contactRoutes);
 app.post("/api/login", (req, res) => {
   const { username, password } = req.body;
 
-  // Replace these with your preferred credentials in your .env file
-  const adminUser = process.env.ADMIN_USERNAME || "Engrdotman";
-  const adminPass = process.env.ADMIN_PASSWORD || "Hertheydotun";
+  const adminUser = process.env.ADMIN_USERNAME;
+  const adminPass = process.env.ADMIN_PASSWORD;
 
-  if (username === adminUser && password === adminPass) {
+  if (adminUser && adminPass && username === adminUser && password === adminPass) {
     // In a production app, you would sign a real JWT here using jsonwebtoken
     res.json({ 
       success: true, 

@@ -1,9 +1,9 @@
-const image = (name) => new URL(`../../client/image/${name}`, import.meta.url).href;
+const image = (name) => `/images/general/${name}`;
 
 export const profile = {
   name: "Hazzan Adedotun",
   brand: "DT 'Tech",
-  role: "Full-Stack Developer",
+  role: "Software Developer | Full Stack Developer",
   headline: "Software Developer | Full Stack Developer",
   summary:
     "Software developer with practical experience building full-stack applications, from frontend interfaces and backend APIs to database modelling, authentication, integration, and deployment.",
@@ -11,9 +11,9 @@ export const profile = {
   phone: "+234 816 559 6993",
   location: "Nigeria",
   education: "B.Eng. Computer Engineering, University of Maiduguri, 2025",
-  avatar: image("portfolio.jpeg"),
-  aboutImage: image("aboutpic.jfif"),
-  resumeUrl: "#",
+  avatar: "/images/profile/profile.jpg",
+  aboutImage: "/images/profile/profile.jpg",
+  resumeUrl: "",
   socials: [
     { label: "GitHub", href: "https://github.com/Engrdotman" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/hazzan-lawal-434326354" },
@@ -56,16 +56,16 @@ export const projects = [
     image: image("myportf.png"),
     description:
       "A premium portfolio platform with dynamic content, admin management, project CRUD, and scalable API architecture.",
-    technologies: ["React", "Vite", "Tailwind", "Django REST", "PostgreSQL"],
-    githubUrl: "https://github.com/Engrdotman",
-    liveUrl: "https://myportfolio-beta-seven-60.vercel.app",
+    technologies: ["React", "Vite", "Express", "PostgreSQL"],
+    githubUrl: "",
+    liveUrl: "https://myportfoliov2-seven-olive.vercel.app",
   },
   {
     id: "edustacked",
     title: "EDUstacked",
     category: "Education Platform",
     featured: true,
-    image: null,
+    image: "/images/projects/edustacked/cover.jpg",
     description:
       "A multi-tenant school management platform designed for Nigerian schools, with modular school operations, role-based access and payment/credit workflows.",
     technologies: ["React", "Python", "Django", "PostgreSQL"],
@@ -77,7 +77,7 @@ export const projects = [
     title: "MTA Hotel Management System",
     category: "Hotel Management Software",
     featured: true,
-    image: null,
+    image: "/images/projects/mta-hotel/cover.jpg",
     description:
       "A hotel management application focused on front-desk operations, guest records, room and stay management, billing, invoices and role-based access.",
     technologies: ["Django", "SQLite", "PostgreSQL planned for production"],
@@ -89,10 +89,10 @@ export const projects = [
     title: "BQ Gadget Outlet",
     category: "Receipt Generation SaaS",
     featured: true,
-    image: null,
+    image: "/images/projects/bq-gadget-outlet/cover.jpg",
     description:
       "A receipt-generation application featuring tenant-aware workflows, authentication, administrative usage tracking and PDF receipt generation.",
-    technologies: ["Django", "Python", "PostgreSQL", "PDF generation"],
+    technologies: [],
     githubUrl: "",
     liveUrl: "",
   },
@@ -168,6 +168,11 @@ export const timeline = [
   },
 ];
 
+export const gallery = Array.from({ length: 5 }, (_, index) => ({
+  src: `/images/gallery/photo-${String(index + 1).padStart(2, "0")}.jpg`,
+  alt: `Hazzan Adedotun and friends, photo ${index + 1}`,
+}));
+
 export const services = [
   "Full-stack web app development",
   "React dashboards and admin systems",
@@ -178,18 +183,4 @@ export const services = [
 ];
 
 export const testimonials = [
-  {
-    name: "Product Founder",
-    role: "Early-stage SaaS",
-    avatar: "https://i.pravatar.cc/150?u=founder",
-    quote:
-      "Hazzan brings strong product instincts to engineering work. The UI felt polished, focused, and easy to extend.",
-  },
-  {
-    name: "Project Collaborator",
-    role: "Web platform build",
-    avatar: "https://i.pravatar.cc/150?u=collab",
-    quote:
-      "The work was clean, responsive, and practical. He thinks about both the user experience and the backend structure.",
-  },
 ];

@@ -28,7 +28,7 @@ function TextInput({ label, value, onChange, textarea = false, type = "text" }) 
   );
 }
 
-function Login({ onLogin }) {
+function Login({ onLogin, onExit }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -77,23 +77,14 @@ function Login({ onLogin }) {
         </span>
         <h1>Manage {profile.brand}</h1>
         <p>Enter your credentials to manage your portfolio content.</p>
-        <input 
-          type="text" 
-          placeholder="Username" 
-          value={username} 
-          onChange={(event) => setUsername(event.target.value)} 
-          required 
-        />
-        <input 
-          type="password" 
-          placeholder="Admin password" 
-          value={password} 
-          onChange={(event) => setPassword(event.target.value)} 
-          required 
-        />
-        {error && <p style={{ color: "#ff4d4d", fontSize: "0.85rem", marginTop: "0.5rem" }}>{error}</p>}
+        <label className="admin-field"><span>Username</span><input type="text" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></label>
+        <label className="admin-field"><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
+        {error && <p role="alert" className="form-error">{error}</p>}
         <button className="btn primary" disabled={loading}>
           {loading ? "Authenticating..." : "Enter dashboard"}
+        </button>
+        <button className="btn secondary" type="button" onClick={onExit}>
+          Back to portfolio
         </button>
       </motion.form>
     </main>
@@ -117,7 +108,7 @@ export default function AdminDashboard({ onExit }) {
     setAuthed(false);
   };
 
-  if (!authed) return <Login onLogin={() => setAuthed(true)} />;
+  if (!authed) return <Login onLogin={() => setAuthed(true)} onExit={onExit} />;
 
   function persist(key, value, setter) {
     setter(value);

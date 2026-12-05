@@ -1,10 +1,22 @@
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AdminDashboard from "./components/AdminDashboard";
 import Portfolio from "./components/Portfolio";
 
 export default function App() {
   const [view, setView] = useState(() => (window.location.hash === "#admin" ? "admin" : "portfolio"));
+
+  useEffect(() => {
+    const syncViewWithLocation = () => {
+      setView(window.location.hash === "#admin" ? "admin" : "portfolio");
+    };
+    window.addEventListener("hashchange", syncViewWithLocation);
+    window.addEventListener("popstate", syncViewWithLocation);
+    return () => {
+      window.removeEventListener("hashchange", syncViewWithLocation);
+      window.removeEventListener("popstate", syncViewWithLocation);
+    };
+  }, []);
 
   function openAdmin() {
     window.location.hash = "admin";
@@ -12,7 +24,7 @@ export default function App() {
   }
 
   function openPortfolio() {
-    window.location.hash = "";
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
     setView("portfolio");
   }
 

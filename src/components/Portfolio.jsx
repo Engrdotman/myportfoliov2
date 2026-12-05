@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   Chrome,
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Badge, ButtonLink, MagneticCard, Section } from "./ui";
-import { profile, services as staticServices, stats, timeline } from "../data/portfolio";
+import { gallery, profile, services as staticServices, stats, timeline } from "../data/portfolio";
 import { loadCollection } from "../lib/storage";
 
 const navItems = ["About", "Skills", "Projects", "Gallery", "Journey", "Contact"];
@@ -34,6 +34,14 @@ const TechIcon = React.memo(({ name }) => {
   if (n.includes("db") || n.includes("sql") || n.includes("postgres")) return <Database size={16} />;
   return <Cpu size={16} />;
 });
+
+function ImageWithFallback({ src, alt, className = "", placeholder = "Image placeholder", loading = "lazy" }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return <div className={`image-placeholder ${className}`} role="img" aria-label={alt || placeholder}>{placeholder}</div>;
+  }
+  return <img className={className} src={src} alt={alt} loading={loading} onError={() => setFailed(true)} />;
+}
 
 function Navbar({ darkMode, setDarkMode, activeSection }) {
   const [open, setOpen] = useState(false);
@@ -72,55 +80,6 @@ function Navbar({ darkMode, setDarkMode, activeSection }) {
   );
 }
 
-function PremiumTypewriter({ text }) {
-  const reduceMotion = useReducedMotion();
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [typingSpeed, setTypingSpeed] = useState(100);
-
-  useEffect(() => {
-    if (reduceMotion) return undefined;
-    const handleType = () => {
-      const fullText = text;
-      const updatedText = isDeleting
-        ? fullText.substring(0, displayText.length - 1)
-        : fullText.substring(0, displayText.length + 1);
-
-      setDisplayText(updatedText);
-
-      if (!isDeleting && updatedText === fullText) {
-        setTypingSpeed(2000); // Pause at end
-        setIsDeleting(true);
-      } else if (isDeleting && updatedText === "") {
-        setIsDeleting(false);
-        setTypingSpeed(500);
-      } else {
-        setTypingSpeed(isDeleting ? 40 : 100);
-      }
-    };
-
-    const timer = setTimeout(handleType, typingSpeed);
-    return () => clearTimeout(timer);
-  }, [displayText, isDeleting, typingSpeed, text, reduceMotion]);
-
-  if (reduceMotion) return <span>{text}</span>;
-
-  return (
-    <span className="typewriter-container">
-      {/* Invisible ghost text reserves space to prevent layout jitter */}
-      <span className="typewriter-ghost" aria-hidden="true">{text}</span>
-      <span className="typewriter-visible">
-        <span className="typewriter-text">{displayText}</span>
-        <motion.span
-          animate={{ opacity: [0, 1, 0] }}
-          transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-          className="typewriter-cursor"
-        />
-      </span>
-    </span>
-  );
-}
-
 function Hero({ projects }) {
   const featured = useMemo(() => projects.find((p) => p.featured) || projects[0], [projects]);
 
@@ -136,10 +95,10 @@ function Hero({ projects }) {
           >
             <span className="hero-kicker">
               <Code2 size={16} />
-              <PremiumTypewriter text="Hazzan Adedotun — Full-Stack Developer" />
+              {profile.role} · {profile.location}
             </span>
             <h1>
-              <PremiumTypewriter text="Building premium digital products with clarity, speed, and craft." />
+              {profile.name}
             </h1>
             <p>{profile.summary}</p>
             <div className="hero-actions">
@@ -171,14 +130,14 @@ function Hero({ projects }) {
               <b>current-build.tsx</b>
             </div>
             <div className="profile-orbit">
-              <img src={profile.avatar} alt={profile.name} />
+              <ImageWithFallback src={profile.avatar} alt={`Portrait of ${profile.name}`} placeholder="Profile photo" loading="eager" />
               <div>
                 <strong>{profile.name}</strong>
                 <span>{profile.role}</span>
               </div>
             </div>
             <div className="current-project">
-              {(featured?.images?.[0] || featured?.image) ? <img src={featured.images?.[0] || featured.image} alt={`${featured.title} project preview`} /> : <div className="image-placeholder" aria-label="Project image placeholder">Project preview</div>}
+              <ImageWithFallback src={featured?.images?.[0] || featured?.image} alt={featured ? `${featured.title} project preview` : "Featured project preview"} placeholder="Project preview" loading="eager" />
               <div>
                 <span>Current showcase</span>
                 <strong>{featured?.title}</strong>
@@ -201,7 +160,7 @@ function ProjectCard({ project }) {
   return (
     <MagneticCard className={`project-card${project.featured ? " featured" : ""}`}>
       <div className="project-image">
-        {(project.images?.[0] || project.image) ? <img src={project.images?.[0] || project.image} alt={`${project.title} project screenshot`} loading="lazy" /> : <div className="image-placeholder" aria-label={`${project.title} screenshot placeholder`}>Project screenshot</div>}
+        <ImageWithFallback src={project.images?.[0] || project.image} alt={`${project.title} project screenshot`} placeholder="Project screenshot" />
         {project.featured && <span>Featured</span>}
       </div>
       <div className="project-body">
@@ -247,7 +206,6 @@ export default function Portfolio({ openAdmin }) {
   });
   const [projects, setProjects] = useState(() => loadCollection("projects"));
   const [skills, setSkills] = useState(() => loadCollection("skills"));
-  const [testimonials, setTestimonials] = useState(() => loadCollection("testimonials"));
   const [services, setServices] = useState(() => {
     const saved = loadCollection("services");
     return saved && saved.length ? saved : staticServices;
@@ -299,7 +257,6 @@ export default function Portfolio({ openAdmin }) {
     const sync = () => {
       setProjects(loadCollection("projects"));
       setSkills(loadCollection("skills"));
-      setTestimonials(loadCollection("testimonials"));
       const savedServices = loadCollection("services");
       setServices(savedServices && savedServices.length ? savedServices : staticServices);
     };
@@ -325,7 +282,7 @@ export default function Portfolio({ openAdmin }) {
       <Section id="about" eyebrow="About" title="Software developer building full-stack applications.">
         <div className="about-grid">
           <MagneticCard>
-            {profile.aboutImage ? <img className="about-image" src={profile.aboutImage} alt={`Portrait of ${profile.name}`} loading="lazy" /> : <div className="image-placeholder about-placeholder">Profile photo</div>}
+            <ImageWithFallback className="about-image" src={profile.aboutImage} alt={`Portrait of ${profile.name}`} placeholder="Profile photo" />
           </MagneticCard>
           <div className="about-copy">
           <div className="about-bio">
@@ -374,7 +331,7 @@ export default function Portfolio({ openAdmin }) {
         </div>
       </Section>
 
-      <Section id="projects" eyebrow="Featured work" title="Interactive project showcase with premium cards.">
+      <Section id="projects" eyebrow="Selected projects" title="Software for education, hospitality and retail workflows.">
         <div className="project-grid">
           {[...featured, ...projects.filter((project) => !project.featured)].map((project) => (
             <ProjectCard project={project} key={project.id} />
@@ -382,7 +339,7 @@ export default function Portfolio({ openAdmin }) {
         </div>
       </Section>
 
-      <Section id="skills" eyebrow="Stack" title="A practical stack for product-grade full-stack builds.">
+      <Section id="skills" eyebrow="Technical skills" title="Tools and areas I work with.">
         <div className="skills-grid">
           {skills.map((skill) => (
             <MagneticCard className="skill-card" key={skill.name}>
@@ -419,11 +376,7 @@ export default function Portfolio({ openAdmin }) {
 
       <Section id="gallery" eyebrow="Gallery" title="People and moments that matter.">
         <div className="gallery-grid">
-          {Array.from({ length: 5 }, (_, index) => (
-            <div className="image-placeholder gallery-placeholder" key={index} role="img" aria-label={`Gallery photo ${index + 1} placeholder`}>
-              Add gallery/photo-{String(index + 1).padStart(2, "0")}.jpg
-            </div>
-          ))}
+          {gallery.map((photo) => <ImageWithFallback className="gallery-placeholder" key={photo.src} src={photo.src} alt={photo.alt} placeholder="Gallery photo" />)}
         </div>
       </Section>
 
@@ -447,29 +400,6 @@ export default function Portfolio({ openAdmin }) {
           ))}
         </div>
       </Section>
-
-      {testimonials.length > 0 && <Section id="testimonials" eyebrow="Testimonials" title="Collaborations">
-        <div className="testimonial-grid">
-          {testimonials.map((item, idx) => (
-            <MagneticCard 
-              key={item.name} 
-              className="testimonial-card"
-              initial={{ opacity: 0, rotateX: -20, y: 30 }}
-              whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
-              transition={{ duration: 0.6, delay: idx * 0.1 }}
-            >
-              <div className="testimonial-header">
-                <img src={item.avatar} alt={item.name} className="commenter-thumb" />
-                <div>
-                  <strong>{item.name}</strong>
-                  <span>{item.role}</span>
-                </div>
-              </div>
-              <p className="testimonial-quote">"{item.quote}"</p>
-            </MagneticCard>
-          ))}
-        </div>
-      </Section>}
 
       <Section id="contact" eyebrow="Contact" title="Have a product idea or role in mind?">
         <div className="contact-panel">
@@ -505,10 +435,9 @@ export default function Portfolio({ openAdmin }) {
             </button>
             {status.success === true && <p role="status" className="form-success">Message sent successfully.</p>}
             {status.success === false && <p role="alert" className="form-error">{status.message || "Unable to send your message. Please try again."}</p>}
-            <a className="resume-link" href={profile.resumeUrl}>
-              <Download size={16} />
-              Download resume
-            </a>
+            {profile.resumeUrl && <a className="resume-link" href={profile.resumeUrl}>
+              <Download size={16} /> Download resume
+            </a>}
           </form>
         </div>
       </Section>
