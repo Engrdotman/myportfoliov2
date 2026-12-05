@@ -3,13 +3,22 @@ import { sendNotification, sendAutoReply } from "../utils/mailer.js";
 
 export const submitContact = async (req, res) => {
   try {
-    const { name, email, message } = req.body;
+    const { name, email, subject, message, website } = req.body;
 
-    const newContact = await createContactModel(name, email, message);
+    if (website) return res.status(200).json({ success: true });
+    const cleanName = typeof name === "string" ? name.trim() : "";
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const cleanSubject = typeof subject === "string" ? subject.trim() : "";
+    const cleanMessage = typeof message === "string" ? message.trim() : "";
+    if (!cleanName || cleanName.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254 || !cleanSubject || cleanSubject.length > 160 || !cleanMessage || cleanMessage.length > 5000) {
+      return res.status(400).json({ success: false, error: "Please provide a valid name, email, subject, and message." });
+    }
+
+    const newContact = await createContactModel(cleanName, cleanEmail, cleanSubject, cleanMessage);
 
     // Send both emails
-    await sendNotification({ name, email, message });
-    await sendAutoReply(email, name);
+    await sendNotification({ name: cleanName, email: cleanEmail, subject: cleanSubject, message: cleanMessage });
+    await sendAutoReply(cleanEmail, cleanName);
 
     res.status(201).json({ success: true, data: newContact });
 

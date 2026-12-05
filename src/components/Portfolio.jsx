@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   Chrome,
@@ -7,6 +7,9 @@ import {
   Database,
   Download,
   Github,
+  Linkedin,
+  Twitter,
+  MessageCircle,
   Layers3,
   Mail,
   Menu,
@@ -21,7 +24,7 @@ import { Badge, ButtonLink, MagneticCard, Section } from "./ui";
 import { profile, services as staticServices, stats, timeline } from "../data/portfolio";
 import { loadCollection } from "../lib/storage";
 
-const navItems = ["About", "Projects", "Skills", "Journey", "Services", "Contact"];
+const navItems = ["About", "Skills", "Projects", "Gallery", "Journey", "Contact"];
 
 // Mapping technology names to suitable icons
 const TechIcon = React.memo(({ name }) => {
@@ -43,10 +46,9 @@ function Navbar({ darkMode, setDarkMode, activeSection }) {
   return (
     <header className={`site-nav ${open ? "menu-is-open" : ""}`}>
       <a className="brand-mark" href="#home">
-        <span>DT</span>
         <strong>{profile.brand}</strong>
       </a>
-      <nav className={open ? "open" : ""}>
+      <nav id="primary-navigation" className={open ? "open" : ""} aria-label="Primary navigation">
         {navItems.map((item) => (
           <a 
             key={item} 
@@ -59,10 +61,10 @@ function Navbar({ darkMode, setDarkMode, activeSection }) {
         ))}
       </nav>
       <div className="nav-actions">
-        <button className="icon-button" type="button" onClick={() => setDarkMode((value) => !value)} aria-label="Toggle theme">
+        <button className="icon-button" type="button" onClick={() => setDarkMode((value) => !value)} aria-label={`Switch to ${darkMode ? "light" : "dark"} theme`} aria-pressed={darkMode}>
           {darkMode ? <Sun size={20} /> : <Moon size={20} />}
         </button>
-        <button className="icon-button mobile-menu" type="button" onClick={() => setOpen((value) => !value)} aria-label="Open menu">
+        <button className="icon-button mobile-menu" type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="primary-navigation">
           {open ? <X size={19} /> : <Menu size={19} />}
         </button>
       </div>
@@ -71,11 +73,13 @@ function Navbar({ darkMode, setDarkMode, activeSection }) {
 }
 
 function PremiumTypewriter({ text }) {
+  const reduceMotion = useReducedMotion();
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [typingSpeed, setTypingSpeed] = useState(100);
 
   useEffect(() => {
+    if (reduceMotion) return undefined;
     const handleType = () => {
       const fullText = text;
       const updatedText = isDeleting
@@ -97,7 +101,9 @@ function PremiumTypewriter({ text }) {
 
     const timer = setTimeout(handleType, typingSpeed);
     return () => clearTimeout(timer);
-  }, [displayText, isDeleting, typingSpeed, text]);
+  }, [displayText, isDeleting, typingSpeed, text, reduceMotion]);
+
+  if (reduceMotion) return <span>{text}</span>;
 
   return (
     <span className="typewriter-container">
@@ -172,7 +178,7 @@ function Hero({ projects }) {
               </div>
             </div>
             <div className="current-project">
-              <img src={featured?.images?.[0] || featured?.image} alt={featured?.title} />
+              {(featured?.images?.[0] || featured?.image) ? <img src={featured.images?.[0] || featured.image} alt={`${featured.title} project preview`} /> : <div className="image-placeholder" aria-label="Project image placeholder">Project preview</div>}
               <div>
                 <span>Current showcase</span>
                 <strong>{featured?.title}</strong>
@@ -191,10 +197,11 @@ function Hero({ projects }) {
 }
 
 function ProjectCard({ project }) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
   return (
-    <MagneticCard className="project-card">
+    <MagneticCard className={`project-card${project.featured ? " featured" : ""}`}>
       <div className="project-image">
-        <img src={project.images?.[0] || project.image} alt={project.title} />
+        {(project.images?.[0] || project.image) ? <img src={project.images?.[0] || project.image} alt={`${project.title} project screenshot`} loading="lazy" /> : <div className="image-placeholder" aria-label={`${project.title} screenshot placeholder`}>Project screenshot</div>}
         {project.featured && <span>Featured</span>}
       </div>
       <div className="project-body">
@@ -210,6 +217,9 @@ function ProjectCard({ project }) {
           ))}
         </div>
         <div className="project-actions">
+          <button type="button" className="project-details-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((open) => !open)}>
+            {detailsOpen ? "Hide details" : "Project details"}
+          </button>
           {project.githubUrl && (
             <a href={project.githubUrl} target="_blank" rel="noreferrer">
               <Github size={16} />
@@ -223,6 +233,7 @@ function ProjectCard({ project }) {
             </a>
           )}
         </div>
+        {detailsOpen && <div className="project-details"><strong>Project overview</strong><p>{project.description}</p><p><strong>Category:</strong> {project.category}</p></div>}
       </div>
     </MagneticCard>
   );
@@ -231,7 +242,8 @@ function ProjectCard({ project }) {
 export default function Portfolio({ openAdmin }) {
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem("theme");
-    return saved ? saved === "dark" : true;
+    if (saved) return saved === "dark";
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
   });
   const [projects, setProjects] = useState(() => loadCollection("projects"));
   const [skills, setSkills] = useState(() => loadCollection("skills"));
@@ -251,7 +263,7 @@ export default function Portfolio({ openAdmin }) {
 
   useEffect(() => {
     const handleScroll = () => {
-      const ids = ["about", "projects", "skills", "journey", "services", "contact"];
+      const ids = ["about", "skills", "projects", "gallery", "journey", "contact"];
       let current = "";
       for (const id of ids) {
         const el = document.getElementById(id);
@@ -276,10 +288,10 @@ export default function Portfolio({ openAdmin }) {
         body: JSON.stringify(data),
       });
       const result = await res.json();
-      setStatus({ submitting: false, success: result.success });
-      if (result.success) e.target.reset();
+      setStatus({ submitting: false, success: res.ok && result.success === true, message: result.error });
+      if (res.ok && result.success === true) e.target.reset();
     } catch {
-      setStatus({ submitting: false, success: false });
+      setStatus({ submitting: false, success: false, message: "Could not reach the contact service. Please try again later." });
     }
   };
 
@@ -310,18 +322,17 @@ export default function Portfolio({ openAdmin }) {
       />
       <Hero projects={projects} />
 
-      <Section id="about" eyebrow="About" title="Engineer with product taste and full-stack execution.">
+      <Section id="about" eyebrow="About" title="Software developer building full-stack applications.">
         <div className="about-grid">
           <MagneticCard>
-            <img className="about-image" src={profile.aboutImage} alt={profile.name} />
+            {profile.aboutImage ? <img className="about-image" src={profile.aboutImage} alt={`Portrait of ${profile.name}`} loading="lazy" /> : <div className="image-placeholder about-placeholder">Profile photo</div>}
           </MagneticCard>
           <div className="about-copy">
           <div className="about-bio">
             <p>
-              I’m <strong>{profile.name}</strong>, a software developer focused on building modern, scalable, and
-              user-centered web applications. I enjoy transforming ideas into real products with clean architecture,
-              responsive interfaces, and smooth user experiences.
+              I’m <strong>{profile.name}</strong>, a software developer with practical experience across frontend and backend development, database modelling, authentication, API integration, and deployment.
             </p>
+            <p className="education-line"><strong>Education</strong><br />{profile.education}</p>
             {showFullBio && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
@@ -330,14 +341,10 @@ export default function Portfolio({ openAdmin }) {
                 style={{ overflow: "hidden" }}
               >
                 <p>
-                  My primary stack includes <strong>React</strong> for frontend development and <strong>Django</strong> for
-                  backend systems, with experience building real-time applications using WebSockets and modern APIs. I’m
-                  passionate about creating products that are not only functional but also visually polished.
+                  My work includes building full-stack applications, working with relational databases, implementing authentication and integrating APIs.
                 </p>
                 <p>
-                  I enjoy working on projects involving real-time communication, SaaS platforms, and interactive web
-                  experiences. Currently, I’m actively building and improving <strong>".connect"</strong> — a modern
-                  communication platform designed with scalability and premium user experience in mind.
+                  I’m interested in practical software that supports real operational needs, including school, hotel and receipt management workflows.
                 </p>
                 <p>
                   I’m constantly learning, experimenting with new technologies, and improving my development workflow to build production-ready applications that solve real problems.
@@ -369,7 +376,7 @@ export default function Portfolio({ openAdmin }) {
 
       <Section id="projects" eyebrow="Featured work" title="Interactive project showcase with premium cards.">
         <div className="project-grid">
-          {(featured.length ? featured : projects).map((project) => (
+          {[...featured, ...projects.filter((project) => !project.featured)].map((project) => (
             <ProjectCard project={project} key={project.id} />
           ))}
         </div>
@@ -381,14 +388,8 @@ export default function Portfolio({ openAdmin }) {
             <MagneticCard className="skill-card" key={skill.name}>
               <div className="skill-header">
                 <TechIcon name={skill.name} />
-                <div>
-                  <strong>{skill.name}</strong>
-                  <span>{skill.group}</span>
-                </div>
+                <div><strong>{skill.name}</strong><span>{skill.group}</span></div>
               </div>
-              <i>
-                <b style={{ width: `${skill.level}%` }} />
-              </i>
             </MagneticCard>
           ))}
         </div>
@@ -416,6 +417,16 @@ export default function Portfolio({ openAdmin }) {
         </div>
       </Section>
 
+      <Section id="gallery" eyebrow="Gallery" title="People and moments that matter.">
+        <div className="gallery-grid">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div className="image-placeholder gallery-placeholder" key={index} role="img" aria-label={`Gallery photo ${index + 1} placeholder`}>
+              Add gallery/photo-{String(index + 1).padStart(2, "0")}.jpg
+            </div>
+          ))}
+        </div>
+      </Section>
+
       <Section id="services" eyebrow="Services" title="Ways I can help teams and founders build better.">
         <div className="service-grid">
           {services.map((service) => (
@@ -437,7 +448,7 @@ export default function Portfolio({ openAdmin }) {
         </div>
       </Section>
 
-      <Section id="testimonials" eyebrow="Proof" title="What collaborators notice.">
+      {testimonials.length > 0 && <Section id="testimonials" eyebrow="Testimonials" title="Collaborations">
         <div className="testimonial-grid">
           {testimonials.map((item, idx) => (
             <MagneticCard 
@@ -458,7 +469,7 @@ export default function Portfolio({ openAdmin }) {
             </MagneticCard>
           ))}
         </div>
-      </Section>
+      </Section>}
 
       <Section id="contact" eyebrow="Contact" title="Have a product idea or role in mind?">
         <div className="contact-panel">
@@ -469,8 +480,8 @@ export default function Portfolio({ openAdmin }) {
             </p>
             <div className="social-row">
               {profile.socials.map((social) => (
-                <a href={social.href} target="_blank" rel="noreferrer" key={social.label}>
-                  {social.label}
+                <a href={social.href} target="_blank" rel="noreferrer" key={social.label} aria-label={social.label} title={social.label}>
+                  {social.label.toLowerCase().includes("github") ? <Github size={20} /> : social.label.toLowerCase().includes("linkedin") ? <Linkedin size={20} /> : social.label.toLowerCase().includes("twitter") ? <Twitter size={20} /> : <MessageCircle size={20} />}
                 </a>
               ))}
             </div>
@@ -483,15 +494,17 @@ export default function Portfolio({ openAdmin }) {
                 <span>Start WhatsApp Chat</span>
               </a>
             </div>
-            <input name="name" placeholder="Your name" required />
-            <input name="email" type="email" placeholder="Email address" required />
-            <textarea name="message" placeholder="Tell me what you want to build" required />
+            <label className="contact-label">Name<input name="name" autoComplete="name" maxLength={100} required /></label>
+            <label className="contact-label">Email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+            <label className="contact-label">Subject<input name="subject" maxLength={160} required /></label>
+            <label className="contact-label">Message<textarea name="message" maxLength={5000} required /></label>
+            <label className="honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
             <button className="btn primary" type="submit" disabled={status.submitting}>
               <Mail size={16} />
               {status.submitting ? "Sending..." : "Send message"}
             </button>
-            {status.success === true && <p style={{ color: "green", marginTop: "1rem" }}>Message sent! ✅</p>}
-            {status.success === false && <p style={{ color: "red", marginTop: "1rem" }}>Failed to send. Try again.</p>}
+            {status.success === true && <p role="status" className="form-success">Message sent successfully.</p>}
+            {status.success === false && <p role="alert" className="form-error">{status.message || "Unable to send your message. Please try again."}</p>}
             <a className="resume-link" href={profile.resumeUrl}>
               <Download size={16} />
               Download resume

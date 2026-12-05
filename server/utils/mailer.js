@@ -1,21 +1,27 @@
 import { Resend } from 'resend';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
-export async function sendNotification({ name, email, message }) {
+export async function sendNotification({ name, email, subject, message }) {
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const safeSubject = escapeHtml(subject);
+  const safeMessage = escapeHtml(message);
   const { data, error } = await resend.emails.send({
     from: 'onboarding@resend.dev',
     to: process.env.EMAIL_USER, // Change this if you signed up to Resend with a different email!
-    subject: `New Contact from ${name} via DT Tech Portfolio`,
+    subject: `Portfolio contact: ${subject}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9;">
         <h3 style="color: #333; border-bottom: 2px solid #007BFF; padding-bottom: 10px;">📫 New Contact Message</h3>
-        <p style="font-size: 16px; color: #555;"><strong>Name:</strong> ${name}</p>
-        <p style="font-size: 16px; color: #555;"><strong>Email:</strong> <a href="mailto:${email}" style="color: #007BFF;">${email}</a></p>
+        <p style="font-size: 16px; color: #555;"><strong>Name:</strong> ${safeName}</p>
+        <p style="font-size: 16px; color: #555;"><strong>Email:</strong> <a href="mailto:${safeEmail}" style="color: #007BFF;">${safeEmail}</a></p>
+        <p style="font-size: 16px; color: #555;"><strong>Subject:</strong> ${safeSubject}</p>
         
         <p style="margin-top: 20px; font-weight: bold; color: #333;">Message:</p>
         <div style="padding: 15px; background-color: #fff; border-left: 4px solid #007BFF; border-radius: 4px;">
-          <p style="margin: 0; font-size: 15px; color: #444; white-space: pre-wrap;">${message}</p>
+          <p style="margin: 0; font-size: 15px; color: #444; white-space: pre-wrap;">${safeMessage}</p>
         </div>
         
         <p style="font-size: 12px; color: #999; margin-top: 30px; text-align: center;">Sent from your Portfolio seamlessly via Resend API.</p>

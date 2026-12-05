@@ -4,12 +4,13 @@ export const profile = {
   name: "Hazzan Adedotun",
   brand: "DT 'Tech",
   role: "Full-Stack Developer",
-  headline: "I build polished, scalable web products with React, Django, and PostgreSQL.",
+  headline: "Software Developer | Full Stack Developer",
   summary:
-    "Software engineer focused on building modern web platforms, real-time experiences, dashboards, and product systems that feel fast, beautiful, and reliable.",
+    "Software developer with practical experience building full-stack applications, from frontend interfaces and backend APIs to database modelling, authentication, integration, and deployment.",
   email: "dotmanhazzan@gmail.com",
   phone: "+234 816 559 6993",
   location: "Nigeria",
+  education: "B.Eng. Computer Engineering, University of Maiduguri, 2025",
   avatar: image("portfolio.jpeg"),
   aboutImage: image("aboutpic.jfif"),
   resumeUrl: "#",
@@ -22,22 +23,16 @@ export const profile = {
 };
 
 export const stats = [
-  { label: "Projects shipped", value: "12+" },
-  { label: "Core stack", value: "React + Django" },
-  { label: "Focus", value: "Product UX" },
-  { label: "Database", value: "PostgreSQL" },
+  { label: "Frontend", value: "React" },
+  { label: "Backend", value: "Python · Django" },
+  { label: "Database", value: "PostgreSQL · SQLite" },
 ];
 
 export const skills = [
-  { name: "React", level: 92, group: "Frontend" },
-  { name: "JavaScript", level: 90, group: "Frontend" },
-  { name: "Tailwind CSS", level: 88, group: "Frontend" },
-  { name: "Python", level: 90, group: "Backend" },
-  { name: "Django", level: 86, group: "Backend" },
-  { name: "Django REST Framework", level: 82, group: "Backend" },
-  { name: "PostgreSQL", level: 80, group: "Database" },
-  { name: "Node.js", level: 74, group: "Backend" },
-  { name: "Git/GitHub", level: 84, group: "Workflow" },
+  ...["HTML5", "CSS3", "JavaScript", "React"].map((name) => ({ name, group: "Frontend" })),
+  ...["Python", "Django", "REST APIs"].map((name) => ({ name, group: "Backend" })),
+  ...["PostgreSQL", "SQLite", "Database modelling"].map((name) => ({ name, group: "Database" })),
+  ...["Authentication", "Role-Based Access Control", "Git and GitHub", "API integration", "Deployment fundamentals", "Debugging", "Software testing fundamentals"].map((name) => ({ name, group: "Other" })),
 ];
 
 export const projects = [
@@ -66,10 +61,46 @@ export const projects = [
     liveUrl: "https://myportfolio-beta-seven-60.vercel.app",
   },
   {
+    id: "edustacked",
+    title: "EDUstacked",
+    category: "Education Platform",
+    featured: true,
+    image: null,
+    description:
+      "A multi-tenant school management platform designed for Nigerian schools, with modular school operations, role-based access and payment/credit workflows.",
+    technologies: ["React", "Python", "Django", "PostgreSQL"],
+    githubUrl: "",
+    liveUrl: "",
+  },
+  {
+    id: "hospital-management-system",
+    title: "MTA Hotel Management System",
+    category: "Hotel Management Software",
+    featured: true,
+    image: null,
+    description:
+      "A hotel management application focused on front-desk operations, guest records, room and stay management, billing, invoices and role-based access.",
+    technologies: ["Django", "SQLite", "PostgreSQL planned for production"],
+    githubUrl: "",
+    liveUrl: "",
+  },
+  {
+    id: "bq-gadget-outlet",
+    title: "BQ Gadget Outlet",
+    category: "Receipt Generation SaaS",
+    featured: true,
+    image: null,
+    description:
+      "A receipt-generation application featuring tenant-aware workflows, authentication, administrative usage tracking and PDF receipt generation.",
+    technologies: ["Django", "Python", "PostgreSQL", "PDF generation"],
+    githubUrl: "",
+    liveUrl: "",
+  },
+  {
     id: "university-landing",
     title: "University Landing Page",
     category: "Marketing Site",
-    featured: true,
+    featured: false,
     image: image("project1pic.png"),
     description:
       "A responsive university landing page with modern sections, clean visual hierarchy, and polished interactions.",
@@ -105,31 +136,34 @@ export const projects = [
 
 export const timeline = [
   {
-    period: "Frontend",
-    title: "Interactive UI/UX",
+    period: "2025",
+    title: "B.Eng. Computer Engineering",
     points: [
-      "Building responsive web applications using React",
-      "Creating reusable component architectures and scalable systems",
-      "Developing modern UI/UX with Tailwind CSS and Framer Motion",
-      "Implementing real-time features and dynamic interfaces",
+      "University of Maiduguri",
     ],
   },
   {
-    period: "Backend",
-    title: "API & Infrastructure",
+    period: "Project work",
+    title: "EDUstacked",
     points: [
-      "Building REST APIs with Django REST Framework",
-      "Developing realtime systems using Django Channels and WebSockets",
-      "Managing authentication, databases, and server-side integrations",
+      "Multi-tenant school management platform for Nigerian schools",
+      "Modular school operations, role-based access and payment/credit workflows",
     ],
   },
   {
-    period: "Product",
-    title: "Full-Stack Solutions",
+    period: "Project work",
+    title: "MTA Hotel Management System",
     points: [
-      "Developing '.connect' — a realtime communication platform",
-      "Building multi-tenant receipt management systems",
-      "Focusing on usability, performance, and clean system design",
+      "Hotel operations covering guest records, room and stay management, billing and invoices",
+      "Role-based access; SQLite implementation with PostgreSQL planned for production",
+    ],
+  },
+  {
+    period: "Project work",
+    title: "BQ Gadget Outlet",
+    points: [
+      "Receipt-generation SaaS with tenant-aware workflows and authentication",
+      "Administrative usage tracking and PDF receipt generation",
     ],
   },
 ];

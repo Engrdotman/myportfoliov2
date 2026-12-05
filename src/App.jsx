@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import React, { useState } from "react";
 import AdminDashboard from "./components/AdminDashboard";
 import Portfolio from "./components/Portfolio";
@@ -17,6 +17,7 @@ export default function App() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <AnimatePresence mode="wait">
       <motion.div
         key={view}
@@ -28,5 +29,6 @@ export default function App() {
         {view === "admin" ? <AdminDashboard onExit={openPortfolio} /> : <Portfolio openAdmin={openAdmin} />}
       </motion.div>
     </AnimatePresence>
+    </MotionConfig>
   );
 }

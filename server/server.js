@@ -60,11 +60,14 @@ app.get("/setup-db", async (req, res) => {
       CREATE TABLE IF NOT EXISTS contacts (
         id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
-        email VARCHAR(100) NOT NULL,
+        email VARCHAR(254) NOT NULL,
+        subject VARCHAR(160) NOT NULL DEFAULT '',
         message TEXT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    await pool.query("ALTER TABLE contacts ADD COLUMN IF NOT EXISTS subject VARCHAR(160) NOT NULL DEFAULT ''");
+    await pool.query("ALTER TABLE contacts ALTER COLUMN email TYPE VARCHAR(254)");
     res.json({
       message: "Database tables initialized successfully! ✅",
       tables: ["contacts"],

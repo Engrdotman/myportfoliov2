@@ -131,7 +131,6 @@ export default function AdminDashboard({ onExit }) {
     <main className="admin-app">
       <aside className="admin-sidebar">
         <div className="brand-mark">
-          <span>DT</span>
           <strong>Admin</strong>
         </div>
         {["projects", "skills", "testimonials", "services", "content"].map((item) => (

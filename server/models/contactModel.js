@@ -1,10 +1,10 @@
 import pool from "../db/db.js";
 
 // Function to insert a contact message
-export const createContact = async (name, email, message) => {
+export const createContact = async (name, email, subject, message) => {
   const result = await pool.query(
-    `INSERT INTO contacts (name, email, message) VALUES ($1, $2, $3) RETURNING *`,
-    [name, email, message]
+    `INSERT INTO contacts (name, email, subject, message) VALUES ($1, $2, $3, $4) RETURNING *`,
+    [name, email, subject, message]
   );
   return result.rows[0];
 };
