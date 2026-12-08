@@ -25,6 +25,7 @@ import { gallery, profile, services as staticServices, stats, timeline } from ".
 import { loadCollection } from "../lib/storage";
 
 const navItems = ["About", "Skills", "Projects", "Gallery", "Journey", "Contact"];
+const profileInitials = profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
 // Mapping technology names to suitable icons
 const TechIcon = React.memo(({ name }) => {
@@ -35,10 +36,10 @@ const TechIcon = React.memo(({ name }) => {
   return <Cpu size={16} />;
 });
 
-function ImageWithFallback({ src, alt, className = "", placeholder = "Image placeholder", loading = "lazy" }) {
+function ImageWithFallback({ src, alt, className = "", fallbackClassName = "", placeholder = "Image placeholder", loading = "lazy" }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
-    return <div className={`image-placeholder ${className}`} role="img" aria-label={alt || placeholder}>{placeholder}</div>;
+    return <div className={`image-placeholder ${className} ${fallbackClassName}`} role="img" aria-label={alt || placeholder}>{placeholder}</div>;
   }
   return <img className={className} src={src} alt={alt} loading={loading} onError={() => setFailed(true)} />;
 }
@@ -130,7 +131,7 @@ function Hero({ projects }) {
               <b>current-build.tsx</b>
             </div>
             <div className="profile-orbit">
-              <ImageWithFallback src={profile.avatar} alt={`Portrait of ${profile.name}`} placeholder="Profile photo" loading="eager" />
+              <ImageWithFallback src={profile.avatar} alt={`Portrait of ${profile.name}`} placeholder={profileInitials} fallbackClassName="profile-avatar-fallback" loading="eager" />
               <div>
                 <strong>{profile.name}</strong>
                 <span>{profile.role}</span>
@@ -282,7 +283,7 @@ export default function Portfolio({ openAdmin }) {
       <Section id="about" eyebrow="About" title="Software developer building full-stack applications.">
         <div className="about-grid">
           <MagneticCard>
-            <ImageWithFallback className="about-image" src={profile.aboutImage} alt={`Portrait of ${profile.name}`} placeholder="Profile photo" />
+            <ImageWithFallback className="about-image" src={profile.aboutImage} alt={`Portrait of ${profile.name}`} placeholder={profileInitials} fallbackClassName="profile-avatar-fallback" />
           </MagneticCard>
           <div className="about-copy">
           <div className="about-bio">
@@ -352,7 +353,7 @@ export default function Portfolio({ openAdmin }) {
         </div>
       </Section>
 
-      <Section id="journey" eyebrow="Experience" title="Technical expertise and product development.">
+      <Section id="journey" eyebrow="Experience" title="Education and selected project work.">
         <div className="timeline">
           {timeline.map((item) => (
             <MagneticCard className="timeline-item" key={item.title}>
