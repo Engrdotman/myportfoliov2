@@ -172,7 +172,7 @@ export const gallery = [
   {
     src: "/images/gallery/photo/LAM_2322.jpg",
     alt: "Hazzan Adedotun with a friend at a celebration",
-    caption: "Sharing a moment with a friend at a celebration.",
+    caption: "When i was given an award at the CPE dinner party.",
   },
   {
     src: "/images/gallery/photo/LAM_2052.jpg",
@@ -182,7 +182,7 @@ export const gallery = [
   {
     src: "/images/gallery/photo/LAM_1804.jpg",
     alt: "Hazzan Adedotun and friends beneath a floral arch",
-    caption: "Celebrating with friends beneath a floral arch.",
+    caption: "The Walking-in to the CPE dinner party beneath a floral arch.",
   },
   {
     src: "/images/gallery/photo/LAM_1753.jpg",
