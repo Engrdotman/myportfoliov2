@@ -11,8 +11,8 @@ export const profile = {
   phone: "+234 816 559 6993",
   location: "Nigeria",
   education: "B.Eng. Computer Engineering, University of Maiduguri, 2025",
-  avatar: "/images/profile/profile.jpg",
-  aboutImage: "/images/",
+  avatar: "/images/profile/portfolio.jpeg",
+  aboutImage: "/images/profile/testpic2.jpeg",
   resumeUrl: "",
   socials: [
     { label: "GitHub", href: "https://github.com/Engrdotman" },
