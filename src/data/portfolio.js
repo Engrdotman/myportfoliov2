@@ -12,7 +12,7 @@ export const profile = {
   location: "Nigeria",
   education: "B.Eng. Computer Engineering, University of Maiduguri, 2025",
   avatar: "/images/profile/profile.jpg",
-  aboutImage: "/images/profile/profile.jpg",
+  aboutImage: "/images/",
   resumeUrl: "",
   socials: [
     { label: "GitHub", href: "https://github.com/Engrdotman" },
@@ -41,7 +41,7 @@ export const projects = [
     title: ".connect Chat Platform",
     category: "Realtime Product",
     featured: true,
-    image: image("chatappic.png"),
+    image: "/images/projects/chatappk.png",
     description:
       "A real-time chat application with Django, WebSockets, media sharing, groups, stories, and a premium React interface.",
     technologies: ["React", "Django", "Channels", "WebSocket", "PostgreSQL"],
@@ -65,7 +65,7 @@ export const projects = [
     title: "EDUstacked",
     category: "Education Platform",
     featured: true,
-    image: "/images/projects/edustacked/cover.jpg",
+    image: "/images/projects/edustacked/edushome.png",
     description:
       "A multi-tenant school management platform designed for Nigerian schools, with modular school operations, role-based access and payment/credit workflows.",
     technologies: ["React", "Python", "Django", "PostgreSQL"],
@@ -77,7 +77,7 @@ export const projects = [
     title: "MTA Hotel Management System",
     category: "Hotel Management Software",
     featured: true,
-    image: "/images/projects/mta-hotel/cover.jpg",
+    image: "/images/projects/mta-hotel/mta.png",
     description:
       "A hotel management application focused on front-desk operations, guest records, room and stay management, billing, invoices and role-based access.",
     technologies: ["Django", "SQLite", "PostgreSQL planned for production"],
@@ -89,7 +89,7 @@ export const projects = [
     title: "BQ Gadget Outlet",
     category: "Receipt Generation SaaS",
     featured: true,
-    image: "/images/projects/bq-gadget-outlet/cover.jpg",
+    image: "/images/projects/bq-gadget-outlet/bq recp.png",
     description:
       "A receipt-generation application featuring tenant-aware workflows, authentication, administrative usage tracking and PDF receipt generation.",
     technologies: [],

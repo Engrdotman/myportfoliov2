@@ -377,7 +377,12 @@ export default function Portfolio({ openAdmin }) {
 
       <Section id="gallery" eyebrow="Gallery" title="People and moments that matter.">
         <div className="gallery-grid">
-          {gallery.map((photo) => <ImageWithFallback className="gallery-placeholder" key={photo.src} src={photo.src} alt={photo.alt} placeholder="Gallery photo" />)}
+          {gallery.map((photo) => (
+            <figure className="gallery-item" key={photo.src}>
+              <ImageWithFallback className="gallery-placeholder" src={photo.src} alt={photo.alt} placeholder="Gallery photo" />
+              {photo.caption && <figcaption>{photo.caption}</figcaption>}
+            </figure>
+          ))}
         </div>
       </Section>
 
