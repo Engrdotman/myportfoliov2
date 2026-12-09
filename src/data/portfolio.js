@@ -168,10 +168,28 @@ export const timeline = [
   },
 ];
 
-export const gallery = Array.from({ length: 5 }, (_, index) => ({
-  src: `/images/gallery/photo-${String(index + 1).padStart(2, "0")}.jpg`,
-  alt: `Hazzan Adedotun and friends, photo ${index + 1}`,
-}));
+export const gallery = [
+  {
+    src: "/images/gallery/photo/LAM_2322.jpg",
+    alt: "Hazzan Adedotun with a friend at a celebration",
+    caption: "Sharing a moment with a friend at a celebration.",
+  },
+  {
+    src: "/images/gallery/photo/LAM_2052.jpg",
+    alt: "Friends gathered around a table at an event",
+    caption: "A relaxed moment at a gathering with friends.",
+  },
+  {
+    src: "/images/gallery/photo/LAM_1804.jpg",
+    alt: "Hazzan Adedotun and friends beneath a floral arch",
+    caption: "Celebrating with friends beneath a floral arch.",
+  },
+  {
+    src: "/images/gallery/photo/LAM_1753.jpg",
+    alt: "Computer Engineering graduates at the University of Maiduguri",
+    caption: "Celebrating with fellow Computer Engineering graduates at the University of Maiduguri.",
+  },
+];
 
 export const services = [
   "Full-stack web app development",

@@ -901,9 +901,11 @@ a {
 
 .service-grid .premium-card,
 .testimonial-grid .premium-card {
-  min-height: 190px;
+  min-height: 100px;
   display: grid;
   align-content: space-between;
+  width: 100%;
+  padding: 18px;
 }
 
 .testimonial-grid strong {
